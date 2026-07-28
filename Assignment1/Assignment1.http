@@ -1,0 +1,76 @@
+@Assignment1_HostAddress = http://localhost:5256
+
+### 1. Get all posts
+GET {{Assignment1_HostAddress}}/api/posts
+Accept: application/json
+
+###
+
+### 2. Get post 5
+GET {{Assignment1_HostAddress}}/api/posts/5
+Accept: application/json
+
+###
+
+### 3. Get posts for user 3
+GET {{Assignment1_HostAddress}}/api/posts/user/3
+Accept: application/json
+
+###
+
+### 4. Create a post
+POST {{Assignment1_HostAddress}}/api/posts
+Content-Type: application/json
+
+{
+  "userId": 4,
+  "title": "Learning REST APIs",
+  "body": "This post was submitted from an ASP.NET Core application."
+}
+
+###
+
+### 5. Replace a post with PUT
+PUT {{Assignment1_HostAddress}}/api/posts/1
+Content-Type: application/json
+
+{
+  "userId": 4,
+  "title": "Completely replaced title",
+  "body": "The complete post has been replaced."
+}
+
+###
+
+### 6. Partially update a post title with PATCH
+PATCH {{Assignment1_HostAddress}}/api/posts/1
+Content-Type: application/json
+
+{
+  "title": "Only the title was changed"
+}
+
+###
+
+### 7. Delete a post
+DELETE {{Assignment1_HostAddress}}/api/posts/1
+
+###
+
+### 8. Request a post using an invalid ID
+GET {{Assignment1_HostAddress}}/api/posts/0
+Accept: application/json
+
+###
+
+### 9. Submit an invalid POST body
+POST {{Assignment1_HostAddress}}/api/posts
+Content-Type: application/json
+
+{
+  "userId": 0,
+  "title": "",
+  "body": ""
+}
+
+###

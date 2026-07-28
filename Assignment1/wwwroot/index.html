@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Public Posts API Gateway</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Segoe UI", Tahoma, sans-serif;
+            background: linear-gradient(135deg, #eef4ff 0%, #f8fbff 45%, #e8f5ee 100%);
+            color: #1f2937;
+            min-height: 100vh;
+            padding: 24px;
+        }
+        .container { max-width: 960px; margin: 0 auto; }
+        header {
+            background: #fff;
+            border: 1px solid #dbeafe;
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 10px 30px rgba(37, 99, 235, 0.1);
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+        }
+        h1 { font-size: 2rem; margin-bottom: 8px; color: #111827; }
+        .subtitle { color: #4b5563; line-height: 1.6; }
+        .endpoint {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        }
+        .endpoint-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .method {
+            color: #fff;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+        .GET { background: #059669; }
+        .POST { background: #2563eb; }
+        .PUT { background: #d97706; }
+        .PATCH { background: #7c3aed; }
+        .DELETE { background: #dc2626; }
+        .path {
+            font-family: Consolas, "Courier New", monospace;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.92rem;
+        }
+        .desc { color: #4b5563; margin-bottom: 14px; line-height: 1.5; }
+        .fields {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        input, textarea {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.92rem;
+            font-family: inherit;
+        }
+        textarea {
+            min-height: 80px;
+            font-family: Consolas, "Courier New", monospace;
+            resize: vertical;
+        }
+        button {
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { background: #1d4ed8; }
+        button:disabled { background: #93c5fd; cursor: wait; }
+        .response {
+            margin-top: 14px;
+            background: #0f172a;
+            color: #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 260px;
+            overflow: auto;
+            display: none;
+        }
+        .response.visible { display: block; }
+        .status-ok { color: #34d399; }
+        .status-err { color: #f87171; }
+        footer {
+            text-align: center;
+            color: #6b7280;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge"><span class="dot"></span> Program is running</div>
+            <h1>Public Posts API Gateway</h1>
+            <p class="subtitle">
+                Try each endpoint below. Requests are sent to this API, which forwards them to JSONPlaceholder.
+            </p>
+        </header>
+
+        <section class="endpoint" data-method="GET" data-path="/api/posts">
+            <div class="endpoint-header">
+                <span class="method GET">GET</span>
+                <span class="path">/api/posts</span>
+            </div>
+            <p class="desc">Retrieve all posts from the external API.</p>
+            <button type="button" onclick="runEndpoint(this)">Get All Posts</button>
+            <pre class="response"></pre>
+        </section>
+
+        <section class="endpoint" data-method="GET" data-path="/api/posts/{id}">
+            <div class="endpoint-header">
+                <span class="method GET">GET</span>
+                <span class="path">/api/posts/{id}</span>
+            </div>
+            <p class="desc">Retrieve a single post by its ID.</p>
+            <div class="fields">
+                <div>
+                    <label for="get-id">Post ID</label>
+                    <input id="get-id" type="number" value="5" min="1" />
+                </div>
+            </div>
+            <button type="button" onclick="runEndpoint(this)">Get Post</button>
+            <pre class="response"></pre>
+        </section>
+
+        <section class="endpoint" data-method="GET" data-path="/api/posts/user/{userId}">
+            <div class="endpoint-header">
+                <span class="method GET">GET</span>
+                <span class="path">/api/posts/user/{userId}</span>
+            </div>
+            <p class="desc">Retrieve all posts belonging to a specific user.</p>
+            <div class="fields">
+                <div>
+                    <label for="get-user-id">User ID</label>
+                    <input id="get-user-id" type="number" value="3" min="1" />
+                </div>
+            </div>
+            <button type="button" onclick="runEndpoint(this)">Get User Posts</button>
+            <pre class="response"></pre>
+        </section>
+
+        <section class="endpoint" data-method="POST" data-path="/api/posts">
+            <div class="endpoint-header">
+                <span class="method POST">POST</span>
+                <span class="path">/api/posts</span>
+            </div>
+            <p class="desc">Create a new post (simulated by JSONPlaceholder).</p>
+            <div class="fields">
+                <div>
+                    <label for="post-user-id">User ID</label>
+                    <input id="post-user-id" type="number" value="4" min="1" />
+                </div>
+                <div>
+                    <label for="post-title">Title</label>
+                    <input id="post-title" type="text" value="Learning REST APIs" />
+                </div>
+            </div>
+            <div class="fields">
+                <div style="grid-column: 1 / -1;">
+                    <label for="post-body">Body</label>
+                    <textarea id="post-body">This post was submitted from the front page.</textarea>
+                </div>
+            </div>
+            <button type="button" onclick="runEndpoint(this)">Create Post</button>
+            <pre class="response"></pre>
+        </section>
+
+        <section class="endpoint" data-method="PUT" data-path="/api/posts/{id}">
+            <div class="endpoint-header">
+                <span class="method PUT">PUT</span>
+                <span class="path">/api/posts/{id}</span>
+            </div>
+            <p class="desc">Replace all editable fields of an existing post.</p>
+            <div class="fields">
+                <div>
+                    <label for="put-id">Post ID</label>
+                    <input id="put-id" type="number" value="1" min="1" />
+                </div>
+                <div>
+                    <label for="put-user-id">User ID</label>
+                    <input id="put-user-id" type="number" value="4" min="1" />
+                </div>
+                <div>
+                    <label for="put-title">Title</label>
+                    <input id="put-title" type="text" value="Completely replaced title" />
+                </div>
+            </div>
+            <div class="fields">
+                <div style="grid-column: 1 / -1;">
+                    <label for="put-body">Body</label>
+                    <textarea id="put-body">The complete post has been replaced.</textarea>
+                </div>
+            </div>
+            <button type="button" onclick="runEndpoint(this)">Replace Post</button>
+            <pre class="response"></pre>
+        </section>
+
+        <section class="endpoint" data-method="PATCH" data-path="/api/posts/{id}">
+            <div class="endpoint-header">
+                <span class="method PATCH">PATCH</span>
+                <span class="path">/api/posts/{id}</span>
+            </div>
+            <p class="desc">Update only selected fields of a post (partial update).</p>
+            <div class="fields">
+                <div>
+                    <label for="patch-id">Post ID</label>
+                    <input id="patch-id" type="number" value="1" min="1" />
+                </div>
+                <div>
+                    <label for="patch-title">Title (optional)</label>
+                    <input id="patch-title" type="text" value="Only the title was changed" />
+                </div>
+                <div>
+                    <label for="patch-body">Body (optional)</label>
+                    <input id="patch-body" type="text" placeholder="Leave blank to skip" />
+                </div>
+            </div>
+            <button type="button" onclick="runEndpoint(this)">Partially Update</button>
+            <pre class="response"></pre>
+        </section>
+
+        <section class="endpoint" data-method="DELETE" data-path="/api/posts/{id}">
+            <div class="endpoint-header">
+                <span class="method DELETE">DELETE</span>
+                <span class="path">/api/posts/{id}</span>
+            </div>
+            <p class="desc">Delete a post (simulated by JSONPlaceholder).</p>
+            <div class="fields">
+                <div>
+                    <label for="delete-id">Post ID</label>
+                    <input id="delete-id" type="number" value="1" min="1" />
+                </div>
+            </div>
+            <button type="button" onclick="runEndpoint(this)">Delete Post</button>
+            <pre class="response"></pre>
+        </section>
+
+        <footer>Assignment1 &bull; Public Posts API Gateway</footer>
+    </div>
+
+    <script>
+        async function runEndpoint(button) {
+            const section = button.closest(".endpoint");
+            const responseBox = section.querySelector(".response");
+            const method = section.dataset.method;
+            let path = section.dataset.path;
+            let body = null;
+
+            button.disabled = true;
+            responseBox.classList.add("visible");
+            responseBox.textContent = "Sending request...";
+
+            try {
+                if (path.includes("{userId}")) {
+                    path = path.replace("{userId}", section.querySelector("#get-user-id").value || "1");
+                }
+
+                if (method === "POST") {
+                    body = JSON.stringify({
+                        userId: Number(section.querySelector("#post-user-id").value),
+                        title: section.querySelector("#post-title").value,
+                        body: section.querySelector("#post-body").value
+                    });
+                } else if (method === "PUT") {
+                    path = path.replace("{id}", section.querySelector("#put-id").value || "1");
+                    body = JSON.stringify({
+                        userId: Number(section.querySelector("#put-user-id").value),
+                        title: section.querySelector("#put-title").value,
+                        body: section.querySelector("#put-body").value
+                    });
+                } else if (method === "PATCH") {
+                    path = path.replace("{id}", section.querySelector("#patch-id").value || "1");
+                    const patchBody = {};
+                    const title = section.querySelector("#patch-title").value.trim();
+                    const patchBodyText = section.querySelector("#patch-body").value.trim();
+                    if (title) patchBody.title = title;
+                    if (patchBodyText) patchBody.body = patchBodyText;
+                    body = JSON.stringify(patchBody);
+                } else if (method === "DELETE") {
+                    path = path.replace("{id}", section.querySelector("#delete-id").value || "1");
+                } else if (path.includes("{id}")) {
+                    path = path.replace("{id}", section.querySelector("#get-id").value || "1");
+                }
+
+                const options = { method, headers: {} };
+                if (body) {
+                    options.headers["Content-Type"] = "application/json";
+                    options.body = body;
+                }
+
+                const response = await fetch(path, options);
+                const text = await response.text();
+                let formatted = text;
+
+                try {
+                    formatted = JSON.stringify(JSON.parse(text), null, 2);
+                } catch {
+                    formatted = text || "(empty response)";
+                }
+
+                const statusClass = response.ok ? "status-ok" : "status-err";
+                responseBox.innerHTML = `<span class="${statusClass}">HTTP ${response.status} ${response.statusText}</span>\n\n${escapeHtml(formatted)}`;
+            } catch (error) {
+                responseBox.innerHTML = `<span class="status-err">Request failed</span>\n\n${escapeHtml(error.message)}`;
+            } finally {
+                button.disabled = false;
+            }
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>
